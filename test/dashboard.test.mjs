@@ -2,8 +2,15 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const file=new URL('../index.html', import.meta.url);
-const get=()=>{const src=readFileSync(file,'utf8').match(/<script id="order-core">([\s\S]+?)<\/script>/)?.[1];assert.ok(src,'CSV dashboard core is not implemented');return vm.runInNewContext(src+'\n;Orders');};
+const file = new URL('../index.html', import.meta.url);
+const get = () => vm.runInNewContext(readFileSync(new URL('../orders.js', import.meta.url), 'utf8') + '\n;Orders');
+
+test('HTML loads the local stylesheet and classic scripts in dependency order', () => {
+  const html = readFileSync(file, 'utf8');
+  assert.match(html, /<link rel="stylesheet" href="\.\/style\.css">/);
+  assert.match(html, /<script defer src="\.\/orders\.js"><\/script>\s*<script defer src="\.\/app\.js"><\/script>/);
+  assert.doesNotMatch(html, /<style\b|<script\b(?![^>]*\bsrc=)/i);
+});
 const input='\uFEFForder_id,status,amount,date\r\nA1,paid,"10.25",2026-12-06\r\nA2,refunded,20,2026-12-07\r\nA3,paid,1.10,2026-12-08\r\nA4,paid,2.20,2026-12-21\r\n';
 const plain=x=>JSON.parse(JSON.stringify(x));
 const chart={metric:'revenue',groupBy:'week',excludeRefunds:true};

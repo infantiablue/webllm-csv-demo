@@ -17,6 +17,16 @@ Open <http://localhost:8000>. No build step, package install, or API key is need
 
 Live inference uses WebLLM 0.2.89 and requires WebGPU with `shader-f16`. It downloads approximately 278 MB, 869 MB or 2.37 GB of model weights, depending on the selection. No CSV rows are sent to the model; the model gets column names, inferred types and your prompt. The demo does not use WebLLM's built-in `tools` API.
 
+## Project layout
+
+- `index.html` — page markup and controls.
+- `style.css` — layout and visual styles.
+- `orders.js` — CSV parsing, chart calculations, and tool-call validation.
+- `app.js` — browser events, chart rendering, and on-demand WebLLM inference.
+- `examples/` — sample CSV and a runnable format comparison.
+
+Keep the page, stylesheet, and scripts in the same folder when opening `index.html` directly. The local scripts load without a build step; WebLLM is still imported only when you run a live request.
+
 ## Tests
 
 ```sh
